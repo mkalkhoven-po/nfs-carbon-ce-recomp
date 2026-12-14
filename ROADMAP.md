@@ -358,6 +358,9 @@ optioneel **Remix**-profiel voor moderne hardware. Renderer: **Vulkan**.
   454107EC, `--game_data_root={input:game}`, saves in `{data}/user`). Onder de launcher schrijft
   de game alleen nog in zijn eigen map en `recompdata` (hun regel); savegames van buiten de
   launcher kopieert de speler zelf (staat in de README). De zip heet nu `...-Windows-x64.zip`.
+- Alleen nog Vulkan (Martin, 14-12): de keuze Direct3D 12 is uit PC SETTINGS en de README;
+  `gpu.driver` staat op de lock-laag op `vulkan`, ook als `nfsc.toml` nog `d3d12` heeft. Wat we
+  niet testen, bieden we niet aan.
 - Tijdelijke debuglogging in PC SETTINGS (`nfsc-debug`, sinds v0.76 bij elke knopwijziging)
   verwijderd.
 - Testronde 14-12 (RTX 5080, 240 Hz-scherm, release -O3):
@@ -379,7 +382,7 @@ optioneel **Remix**-profiel voor moderne hardware. Renderer: **Vulkan**.
   - Hoofdmenu, Remix, zonder limiet: v0.77 316 fps, v0.76 218 fps (v0.76 kan niet boven 240).
     Op v0.15 met/zonder hoisting eerder vandaag: 317 tegen 245.
   - Niet getest: een echte controller in PC SETTINGS en op de achtergrond, Career/free roam,
-    split screen, D3D12, AMD/Intel, en luisteren naar het geluid (de XMA-patch raakt het
+    split screen, AMD/Intel, en luisteren naar het geluid (de XMA-patch raakt het
     geluid: een luistertest is nodig).
 - Nog te doen: luistertest, pakket en rooktest, PR.
 

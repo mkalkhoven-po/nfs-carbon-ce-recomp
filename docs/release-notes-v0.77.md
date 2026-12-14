@@ -23,6 +23,8 @@ recompilation. Requires your own disc image or extracted disc of the **Collector
 
 ## Changed
 
+- **Vulkan only.** The game always renders with Vulkan, the graphics API we test. The Direct3D
+  12 choice in PC SETTINGS is gone; if you had picked it, the game switches back to Vulkan.
 - Through RecompLauncher, savegames and the shader cache live in the game's own `recompdata`
   folder, which the launcher backs up. If you played Career before outside the launcher or with
   v0.76 or older, copy `Documents\nfsc\B13EBABEBABEBABE` into `recompdata\user` in the game's
@@ -38,7 +40,7 @@ at first.
 
 - The rest of the Career story (territories, crew, canyon duels).
 - Split screen, and a real controller in PC SETTINGS (tested with the keyboard).
-- AMD and Intel GPUs, laptops with two GPUs, and Direct3D 12.
+- AMD and Intel GPUs, and laptops with two GPUs.
 
 ## Reporting problems
 

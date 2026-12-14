@@ -21,6 +21,16 @@
 
 namespace nfsc {
 
+void UseVulkan() {
+  if (SettingText("gpu.driver") != "vulkan") {
+    REXLOG_WARN("nfsc: gpu.driver {} is not supported, using vulkan", SettingText("gpu.driver"));
+  }
+  if (auto result = REX_SETTINGS().SetText(rex::SettingLayer::kLock, "gpu.driver", "vulkan");
+      !result) {
+    REXLOG_WARN("nfsc: could not select Vulkan: {}", result.error().GetDescription());
+  }
+}
+
 #if defined(_WIN32)
 
 namespace {

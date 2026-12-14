@@ -23,17 +23,13 @@ struct ProfileValue {
 };
 
 // "original": what the Xbox 360 shows. Accurate EDRAM emulation via fragment shader
-// interlock (Vulkan) or rasterizer ordered views (D3D12), the game's own texture
-// filtering, native 720p with the game's 2x MSAA.
-// "remix": host render targets (fbo / rtv) instead of the interlocked EDRAM path, rendered
+// interlock, the game's own texture filtering, native 720p with the game's 2x MSAA.
+// "remix": host render targets (fbo) instead of the interlocked EDRAM path, rendered
 // at the scale that covers the monitor ("auto": 2x on 1080p and 1440p, 3x on 4K) with 16x
 // anisotropic filtering. The interlocked path keeps an RTX 5080 at 94-97% in races at 60
 // fps; host render targets need ~68% and looked identical in side-by-side captures.
 constexpr std::array kProfileValues = {
-    // SDK v0.11 picks Direct3D 12 on Windows by default; we test on Vulkan.
-    ProfileValue{"gpu.driver", "vulkan", "vulkan"},
     ProfileValue{"gpu.vulkan.render_target_path", "fsi", "fbo"},
-    ProfileValue{"gpu.d3d12.render_target_path", "rov", "rtv"},
     ProfileValue{"gpu.anisotropic_override", "-1", "5"},
     ProfileValue{"gpu.resolution_scale_x", "1", "auto"},
     ProfileValue{"gpu.resolution_scale_y", "1", "auto"},
