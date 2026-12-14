@@ -3,7 +3,7 @@
 # The SDK package provides rexglue_project and the rexglue_setup_* functions.
 
 cmake_minimum_required(VERSION 3.25)
-project(nfsc VERSION 0.76 LANGUAGES CXX)
+project(nfsc VERSION 0.77 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,7 +17,7 @@ set(REXGLUE_RECOMP_OPTIMIZATION_DEBUG "O2" CACHE STRING
 if (REXSDK_DIR)
   add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
 else ()
-  find_package(rexglue 0.11.0 REQUIRED CONFIG)
+  find_package(rexglue 0.15.0 REQUIRED CONFIG)
 endif ()
 rexglue_project(nfsc OUTPUT_DIR generated/default)
 
@@ -30,6 +30,7 @@ add_library(nfsc_common OBJECT
     src/display.cpp
     src/framerate.cpp
     src/game_path.cpp
+    src/gpu_choice.cpp
     src/profiles.cpp
     src/settings.cpp
     src/settings_window.cpp

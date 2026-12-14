@@ -27,7 +27,7 @@ constexpr std::pair<const char*, const char*> kOldNames[] = {
     {"test_crash", "nfsc.test_crash"},
     {"log_fps", "nfsc.log_fps"},
     {"gpu_backend", "gpu.driver"},
-    {"guest_vblank_rate", "ui.video_mode_refresh_rate"},
+    {"guest_vblank_rate", "gpu.vblank_rate"},
     {"vsync", "gpu.vsync"},
     {"draw_resolution_scale_x", "gpu.resolution_scale_x"},
     {"draw_resolution_scale_y", "gpu.resolution_scale_y"},

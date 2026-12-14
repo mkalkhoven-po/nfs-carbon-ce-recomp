@@ -1,0 +1,22 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "mkalkhoven-po/nfs-carbon-ce-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your copy of Need for Speed: Carbon Collector's Edition for Xbox 360: its disc image (.iso), or its folder with default.xex.",
+      "help": "Only the Collector's Edition (title ID 454107EC, default.xex version 0.0.0.7) works. The regular release has another executable.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }, { "type": "folder" }],
+      "check": { "ids": ["454107EC"] }
+    }
+  ],
+  "start": {
+    "program": ["nfsc.exe"],
+    "args": ["--game_data_root={input:game}"]
+  },
+  "saves": ["{data}/user"],
+  "folders": {
+    "logs": [{ "path": "{install}/logs" }]
+  }
+}

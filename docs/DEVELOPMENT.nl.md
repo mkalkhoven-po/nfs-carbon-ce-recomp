@@ -14,19 +14,17 @@ met de [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 | `game/` | Volledig uitgepakte disc: `default.xex`, `NFS/ZZDATA*.BIN`, `Movies/` |
 | `tools/` | `xdvdfs.py` (disc uitpakken), `xexinfo.py` (XEX-header dumpen), `setup-sdk.sh` |
 | `tools/re/` | Reverse-engineering: `strings.py`, `xrefs.py` (lis/addi-verwijzingen), `disasm.py` (disassembly uit de gegenereerde code) |
-| `sdk/rexglue-sdk/` | ReXGlue SDK v0.11.0 als git-submodule (upstream, tag `v0.11.0`, commit `a3e1d82`) |
+| `sdk/rexglue-sdk/` | ReXGlue SDK v0.15.0 als git-submodule (upstream, tag `v0.15.0`, commit `0a5135f`) |
 | `patches/rexglue-sdk/` | Onze aanpassingen op de SDK, toegepast door `setup-sdk.sh` |
 | `nfsc/` | Het recompilatie-project |
 | `nfsc/config/functions.toml` | Handmatige functiegrenzen voor `default.xex` |
 
 ## Toolchain (Windows)
 
-- LLVM/Clang 23 (`winget install LLVM.LLVM`)
+- LLVM/Clang 22 of nieuwer (`winget install LLVM.LLVM`; SDK v0.14+ eist 22 op Windows)
 - VS 2022 Build Tools met de workload *Desktop development with C++* (MSVC 14.44, Windows SDK 10.0.26100)
 - CMake 4.x, Ninja, Git, Python 3.12
-- LunarG Vulkan SDK 1.4.313 of nieuwer (`winget install KhronosGroup.VulkanSDK`, vraagt admin),
-  met de component *Vulkan Memory Allocator header*: SDK v0.11 haalt Vulkan-headers en VMA uit
-  de Vulkan SDK
+- Geen Vulkan SDK meer: sinds SDK v0.12 zijn de Vulkan-headers en VMA submodules van de SDK
 
 Zet `C:\Program Files\LLVM\bin` vooraan in `PATH` voordat je bouwt.
 
@@ -53,39 +51,42 @@ cmake --build --preset win-amd64-release
 ## Lokale aanpassingen aan de SDK
 
 Staan als patch in `patches/rexglue-sdk/` (de submodule wijst naar ongewijzigd upstream).
-Overgezet naar SDK v0.11.0 op 17-11; van de tien patches voor v0.10 zijn er drie over.
+Overgezet naar SDK v0.15.0 op 14-12; van de drie patches voor v0.11 is er één over.
 
-- `0001-filesystem-disc-image-game-root.patch` (`file_system`, `title_app`): `title.game_root`
-  mag ook een disc-image (`.iso`) zijn; dat wordt dan als `kDiscImage` gemount in plaats van
-  als map. Opvolger van v0.10-patch 0009.
-- `0002-vulkan-hoist-uploads-no-draw-in-transfer-pass.patch` (Vulkan command processor,
-  deferred command buffer, shared memory): de game schrijft vertexdata vlak voor elke draw; de
-  backend uploadt die per draw en breekt daarvoor elke keer de render pass af. Nu gaan uploads
-  tijdens een render pass naar een plek vóór die render pass, zolang geen draw in die pass de
-  pagina's al gelezen heeft (anders de oude route). Uit te zetten met
-  `gpu.vulkan.hoist_shared_memory_uploads = false`. Hoofdmenu (Remix, limiet 240): 151 fps
-  zonder, 188–196 met (v0.752 op SDK v0.10 met alle patches: 167). Bevat ook de fix uit
-  upstream-PR rexglue/rexglue-sdk#535: met dynamic rendering kon een draw doorlopen in een
-  ownership-transfer-pass naar hetzelfde render target. Opvolger van 0006 en 0008; 0006 is
-  open upstream-PR #536.
-- `0003-gpu-present-aspect-setting.patch` (command processors): instelling
-  `gpu.xenos.present_aspect` (bv. `16:9`, nooit opgeslagen) presenteert het beeld in die
-  verhouding in plaats van die van de videomodus. De app zet hem zolang een video
-  (`FEAnyMovie.fng`) of laadscherm (`Loading*.fng`) actief is, want die tekent de game
-  uitgerekt over de bredere render. Opvolger van 0004/0005, die video's in de kernel
-  herkenden aan open `.wmv`-bestanden.
+- `0001-vulkan-hoist-shared-memory-uploads.patch` (Vulkan command processor, deferred command
+  buffer, shared memory): de game schrijft vertexdata vlak voor elke draw; de backend uploadt
+  die per draw en breekt daarvoor elke keer de render pass af. Nu gaan uploads tijdens een
+  render pass naar een plek vóór die render pass, zolang geen draw in die pass de pagina's al
+  gelezen heeft (anders de oude route). Uit te zetten met
+  `gpu.vulkan.hoist_shared_memory_uploads = false`. Op v0.11 in het hoofdmenu (Remix, limiet
+  240): 151 fps zonder, 188–196 met. Upstream-PR #536 (hetzelfde idee) is gesloten zonder
+  merge, dus dit blijft een eigen patch. Was v0.11-patch 0002, zonder het deel uit #535 (zit
+  sinds v0.12 upstream).
+- `0002-xma-clear-output-valid-on-empty-ring.patch` (XMA-decoder in de kernel): upstream #738
+  wist `output_buffer_valid` alleen nog als de decoder in die ronde iets schreef. Carbon wacht
+  aan het begin van elke race tot zijn streamdecoder leeg is en die vlag gewist is; zonder deze
+  patch blijft de game na het laadscherm hangen (geen frames meer, een audiothread blijft
+  `XMAIsInputBuffer0Valid` pollen). De patch zet alleen die ene regel terug naar het gedrag van
+  vóór #738; de rest van #738 blijft. Upstream nog niet gemeld.
 
-Vervallen bij de overstap:
+Vervallen bij de overstap naar v0.15:
 
-- 0001 (codegen: code na `bctr`-tail calls claimen): upstream opgelost (`a86428b04`, uit onze
-  PR #554); codegen vindt nu alle functies zonder handmatige lijst.
-- 0002 (`guest_vblank_rate`): de vblank-timer volgt nu `ui.video_mode_refresh_rate` (24–240,
-  na herstart). `nfsc.frame_rate_limit` zet die.
-- 0003 (`log_swap_rate`): niet meer nodig; `nfsc.log_fps` logt de fps.
-- 0007 (hot pages): overgezet, maar op v0.11 zakte het menu naar ~30 fps met frames van 550 ms.
-  Weggelaten; oorzaak niet onderzocht.
-- 0010 (mutex in `InputSystem`): het invoersysteem van v0.11 heeft eigen locks.
-- AMD FidelityFX (CAS, FSR) zit niet meer in de SDK; Remix presenteert nu bilineair.
+- v0.11-0001 (disc-image als `title.game_root`): upstream sinds v0.13 (Cioscos); v0.14
+  accepteert ook STFS/SVOD-pakketten.
+- v0.11-0003 (`gpu.xenos.present_aspect`): upstream sinds v0.12, met dezelfde naam. Onze code
+  zet hem nu op de titellaag, zodat hij nooit in `nfsc.toml` belandt.
+- De fps-limiet gaat via `gpu.vblank_rate` (onze PR #555, upstream sinds v0.12) in plaats van
+  `ui.video_mode_refresh_rate`: een andere limiet in PC SETTINGS werkt meteen, zonder herstart.
+  Het oude `guest_vblank_rate` is een alias daarvan.
+
+Let op bij v0.15: `IInputSystem::GetState` nooit vanaf de UI-thread aanroepen. Een gamethread
+die de pad leest houdt het slot van het invoersysteem vast terwijl de SDL-driver op de
+UI-thread wacht; zo liep PC SETTINGS (F1) vast. `pad.cpp` leest de pad daarom met een eigen
+thread zolang het venster open is.
+
+Eerder vervallen (v0.10 → v0.11): codegen-fix na `bctr` (upstream, onze PR #554),
+`log_swap_rate`, hot pages (op v0.11 ~30 fps in het menu; niet onderzocht), de mutex in
+`InputSystem`, en AMD FidelityFX (CAS/FSR, niet meer in de SDK).
 
 ## Spelen
 
@@ -119,8 +120,8 @@ Remix: `gpu.vulkan.render_target_path = "fsi"` (onder `[gpu.vulkan]`: `render_ta
 
 ### Hogere framerate
 
-`--nfsc.frame_rate_limit=120` (of 240) verhoogt de cap via de refresh rate die de game ziet
-(`ui.video_mode_refresh_rate`, na herstart); de simulatie rekent met de klok, dus
+`--nfsc.frame_rate_limit=120` (of 240) verhoogt de cap via de vblank-rate van de gast
+(`gpu.vblank_rate`, werkt meteen); de simulatie rekent met de klok, dus
 race-klok en physics blijven realtime. Op een RTX 5080 haalt een race op 120 gemiddeld ~117
 fps (minimum ~80–90), op 240 ~125 (menu ~175), bij ~50% GPU; de grens is de emulatie van de
 GPU-commando's op de CPU (metingen op SDK v0.10). `--nfsc.log_fps=true` logt elke seconde de fps

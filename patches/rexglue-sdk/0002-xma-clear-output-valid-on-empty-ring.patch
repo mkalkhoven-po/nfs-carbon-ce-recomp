@@ -1,0 +1,17 @@
+diff --git a/src/kernel/xma/context.cpp b/src/kernel/xma/context.cpp
+index bc641a12..de7e17e7 100644
+--- a/src/kernel/xma/context.cpp
++++ b/src/kernel/xma/context.cpp
+@@ -133,7 +133,11 @@ bool XMAContext::Work() {
+ 
+   data.output_buffer_write_offset = output_rb.GetWriteOffset() / kOutputBytesPerBlock;
+ 
+-  if (wrote_any && output_rb.IsEmpty()) {
++  (void)wrote_any;
++  // Clear output_buffer_valid whenever the ring reads empty, also when this pass wrote nothing
++  // (the behavior before #738). Need for Speed: Carbon waits for it at the start of every race,
++  // after its stream decoder ran dry: with the clear tied to a write the race never starts.
++  if (output_rb.IsEmpty()) {
+     data.output_buffer_valid = 0;
+   }
+ 

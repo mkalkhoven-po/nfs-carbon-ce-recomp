@@ -1,8 +1,8 @@
-# Project manifest for rexglue codegen (SDK v0.11.0).
+# Project manifest for rexglue codegen (SDK v0.15.0).
 
 [project]
 name = "nfsc"
-sdk_version = "0.11.0"
+sdk_version = "0.15.0"
 game_root = "../game"
 hook_sources = ["src"]
 

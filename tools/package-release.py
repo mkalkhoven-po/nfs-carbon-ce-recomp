@@ -1,10 +1,11 @@
-"""Put the release build together as dist/<name>/ and dist/<name>.zip.
+"""Put the release build together as dist/<name>/ and dist/<name>-Windows-x64.zip.
 
-The zip holds the executable, the SDK runtime DLLs, README, release notes and license texts.
+The zip holds the executable, the SDK runtime DLLs, README, release notes, license texts and
+recomplauncher.json.
 No game files: players supply their own disc image or extracted disc.
 
 Usage (after building nfsc with the win-amd64-release preset):
-    python tools/package-release.py [--version 0.76]
+    python tools/package-release.py [--version 0.77]
 """
 
 import argparse
@@ -15,7 +16,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-DEFAULT_VERSION = "0.76"
+DEFAULT_VERSION = "0.77"
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_TREE = ROOT / "nfsc" / "out" / "build" / "win-amd64"
@@ -41,26 +42,6 @@ def sdk_thirdparty_folders() -> list[Path]:
         ["git", "-c", "safe.directory=*", "ls-tree", "--name-only", "HEAD", "thirdparty/"],
         cwd=SDK, capture_output=True, text=True, check=True).stdout
     return [SDK / line for line in listing.splitlines() if (SDK / line).is_dir()]
-
-
-def vma_license() -> str:
-    # SDK v0.11 builds in the Vulkan Memory Allocator header from the Vulkan SDK; its license is
-    # the comment at the top of the header.
-    cache = (SDK / "out" / "build" / "win-amd64" / "CMakeCache.txt").read_text(
-        encoding="utf-8", errors="replace")
-    match = re.search(r"^REXGLUE_VMA_INCLUDE_DIR:PATH=(.*)$", cache, re.MULTILINE)
-    header = Path(match.group(1).strip()) / "vk_mem_alloc.h" if match else None
-    if not header or not header.is_file():
-        fail("vk_mem_alloc.h not found through the SDK's REXGLUE_VMA_INCLUDE_DIR")
-    lines = []
-    for line in header.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.startswith("//"):
-            break
-        lines.append(line[3:] if line.startswith("// ") else line[2:])
-    text = "\n".join(lines).strip()
-    if "Permission is hereby granted" not in text:
-        fail(f"no license text at the top of {header}")
-    return "Vulkan Memory Allocator\n\n" + text + "\n"
 
 
 def tlsf_license() -> str:
@@ -105,6 +86,8 @@ def main() -> None:
     shutil.copy2(ROOT / "README.md", out / "README.md")
     shutil.copy2(ROOT / "LICENSE", out / "LICENSE.txt")
     shutil.copy2(notes, out / "RELEASE-NOTES.md")
+    # RecompLauncher reads it from the top of the zip, next to the executable.
+    shutil.copy2(ROOT / "recomplauncher.json", out / "recomplauncher.json")
 
     # License texts: the SDK and the third-party libraries it builds in.
     shutil.copy2(SDK / "LICENSE", out / "licenses" / "rexglue-sdk.txt")
@@ -117,10 +100,10 @@ def main() -> None:
         if not path.is_file():
             fail(f"license text not found: {path}")
         shutil.copy2(path, out / "licenses" / target)
-    (out / "licenses" / "vulkan-memory-allocator.txt").write_text(vma_license(), encoding="utf-8")
     (out / "licenses" / "tlsf.txt").write_text(tlsf_license(), encoding="utf-8")
 
-    zip_path = out.parent / f"{name}.zip"  # not with_suffix: the version has dots
+    # System and processor in the name, so RecompLauncher picks it for Windows PCs.
+    zip_path = out.parent / f"{name}-Windows-x64.zip"  # not with_suffix: the version has dots
     zip_path.unlink(missing_ok=True)
     files = sorted(f for f in out.rglob("*") if f.is_file())
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:

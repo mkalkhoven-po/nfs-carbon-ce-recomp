@@ -5,7 +5,7 @@
 # Usage: bash tools/setup-sdk.sh
 set -euo pipefail
 
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/.." && (pwd -W 2>/dev/null || pwd))"
 sdk="$root/sdk/rexglue-sdk"
 
 git -C "$root" submodule update --init sdk/rexglue-sdk

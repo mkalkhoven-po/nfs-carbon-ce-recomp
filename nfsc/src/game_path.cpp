@@ -127,6 +127,18 @@ std::filesystem::path LocalCacheFolder() {
   return {};
 }
 
+// RecompLauncher's data folder for the game ({install}/recompdata), or "" when the launcher
+// didn't start it. The launcher moves, backs up and keeps this folder through updates, and
+// asks a game to write nothing outside it and its own folder.
+std::filesystem::path LauncherDataFolder() {
+#if defined(_WIN32)
+  if (const wchar_t* data = _wgetenv(L"RECOMPLAUNCHER_DATA"); data && *data) {
+    return std::filesystem::path(data);
+  }
+#endif
+  return {};
+}
+
 // Moves the cache of earlier versions, so that it doesn't have to build up again.
 void MoveCache(const std::filesystem::path& from, const std::filesystem::path& to) {
   std::error_code ec;
@@ -253,10 +265,16 @@ void ConfigureDataPaths(const std::filesystem::path& exe_dir) {
   const std::filesystem::path local_cache_dir = LocalCacheFolder();
   const bool user_chosen = ChosenByPlayer("app.user_root");
   const bool cache_chosen = ChosenByPlayer("app.cache_root");
-  const bool portable = Settings().portable.Get();
+  const std::filesystem::path launcher_dir = LauncherDataFolder();
+  const bool portable = Settings().portable.Get() && launcher_dir.empty();
 
   std::filesystem::path user_dir = user_chosen ? std::filesystem::path(SettingText("app.user_root"))
                                                : default_user_dir;
+  if (!user_chosen && !launcher_dir.empty()) {
+    // Under RecompLauncher everything goes in its data folder, also over portable mode.
+    // Nothing is copied from Documents (the launcher's rules); the release notes say how.
+    user_dir = launcher_dir / "user";
+  }
   if (!user_chosen && portable) {
     user_dir = exe_dir / "userdata";
     if (!std::filesystem::exists(user_dir, ec)) {
@@ -266,7 +284,9 @@ void ConfigureDataPaths(const std::filesystem::path& exe_dir) {
 
   std::filesystem::path cache_dir;
   if (!cache_chosen) {
-    if (portable || user_chosen || local_cache_dir.empty()) {
+    if (!launcher_dir.empty()) {
+      cache_dir = launcher_dir / "cache";  // Left out of the launcher's save backups.
+    } else if (portable || user_chosen || local_cache_dir.empty()) {
       cache_dir = user_dir / "cache";
     } else {
       MoveCache(default_user_dir / "cache", local_cache_dir);

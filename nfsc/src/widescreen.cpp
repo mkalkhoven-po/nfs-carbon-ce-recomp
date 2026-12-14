@@ -180,8 +180,9 @@ void UpdatePresentAspect(uint8_t* base) {
   if (now != sixteen_by_nine) {
     sixteen_by_nine = now;
     if (rex::SettingBase* setting = FindSetting("gpu.xenos.present_aspect")) {
+      // The title layer, so that saving the settings (F4) never writes it to nfsc.toml.
       if (now) {
-        (void)setting->SetText(rex::SettingLayer::kRuntime, "16:9");
+        (void)setting->SetText(rex::SettingLayer::kTitle, "16:9");
       } else {
         (void)setting->Reset();
       }

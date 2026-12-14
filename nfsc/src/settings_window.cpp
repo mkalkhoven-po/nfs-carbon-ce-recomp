@@ -107,7 +107,7 @@ struct Setting {
   std::string (*format)(std::string_view value);
   std::vector<Choice> choices;
   // A lower-level setting for the same thing, which a config may set instead (frame rate
-  // limit: ui.video_mode_refresh_rate). It goes when this one changes.
+  // limit: gpu.vblank_rate). It goes when this one changes.
   const char* replaces = nullptr;
 };
 
@@ -171,9 +171,9 @@ std::vector<Setting> BuildSettings() {
       {"Graphics profile", {"nfsc.profile"}, true, false, false, nullptr,
        {{"", "Original: 720p, 30 fps, like the Xbox 360"},
         {"remix", "Remix: sharper, smoother, follows your monitor"}}},
-      {"Frame rate limit", {"nfsc.frame_rate_limit"}, true, false, true, FormatFps,
+      {"Frame rate limit", {"nfsc.frame_rate_limit"}, false, false, true, FormatFps,
        {{"monitor", ""}, {"30", ""}, {"60", ""}, {"120", ""}, {"240", ""}},
-       "ui.video_mode_refresh_rate"},
+       "gpu.vblank_rate"},
       {"Aspect ratio", {"nfsc.aspect_ratio"}, true, false, false, nullptr,
        {{"", std::format("Monitor ({}x{})", display.width, display.height)},
         {"16:9", "16:9 (the game's own)"},
@@ -183,6 +183,8 @@ std::vector<Setting> BuildSettings() {
        {{"", "Fullscreen"}, {"false", "Window"}}},
       {"Logos and intro videos", {"nfsc.skip_intro"}, false, false, true, FormatIntro,
        {{"false", ""}, {"true", ""}}},
+      {"When another window is active", {"nfsc.pause_in_background"}, false, false, false,
+       nullptr, {{"", "Keep running"}, {"true", "Pause the game"}}},
       {"Resolution", {"gpu.resolution_scale_x", "gpu.resolution_scale_y"}, true, true, true,
        FormatScale, {{"1", ""}, {"2", ""}, {"3", ""}}},
       {"Texture filtering", {"gpu.anisotropic_override"}, false, true, true, FormatAnisotropic,
@@ -451,14 +453,6 @@ void SettingsWindow::FeedPad(ImGuiIO& io) {
   uint32_t pad = capturing_key_ >= 0 ? 0 : nfsc::ReadPad();
   ignored_buttons_ &= pad;
   pad &= ~ignored_buttons_;
-  if (pad != previous_pad_) {  // DEBUG
-    REXLOG_INFO("nfsc-debug: frame {} pad {:04X} popup {} profile '{}' navkb {} navpad {}",
-                ImGui::GetFrameCount(), pad,
-                ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel),
-                pending_.empty() ? "" : pending_[0],
-                (io.ConfigFlags & ImGuiConfigFlags_NavEnableKeyboard) != 0,
-                (io.ConfigFlags & ImGuiConfigFlags_NavEnableGamepad) != 0);
-  }
   for (const auto& pad_key : kPadKeys) {
     io.AddKeyEvent(pad_key.key, (pad & pad_key.buttons) != 0);
   }
@@ -504,8 +498,13 @@ bool SettingsWindow::Apply() {
     }
     if (settings_[i].replaces) {
       changes.emplace_back(settings_[i].replaces, "");
+      if (!settings_[i].restart) {
+        ApplyLive(settings_[i].replaces, "");
+      }
     }
   }
+  // The frame rate limit reaches the vblanks through gpu.vblank_rate, at once.
+  nfsc::ApplyFrameRateLimit();
   for (const auto& bind : binds_) {
     if (bind.pending == bind.initial)
       continue;
