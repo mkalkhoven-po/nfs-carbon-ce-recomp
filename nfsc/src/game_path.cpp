@@ -227,15 +227,15 @@ XexIdentity ReadXexIdentity(rex::filesystem::IFileSystem& file_system) {
   return id;
 }
 
-// SDK v0.10 caches (v0.752 and older) can't be used by SDK v0.11: it doesn't find their shaders
-// again and logs an error for each stored pipeline at every start. Clear them once; the cache
-// builds up again while playing.
+// A cache from an older SDK (v0.76 and older) doesn't fit SDK v0.15, which specializes its
+// pixel shaders per draw: the SDK doesn't find the stored shaders again. Clear it once; the
+// cache builds up again while playing.
 void ClearOldShaderCache(const std::filesystem::path& cache_dir) {
   if (cache_dir.empty()) {
     return;
   }
   std::error_code ec;
-  const std::filesystem::path marker = cache_dir / "rexglue-sdk-0.11";
+  const std::filesystem::path marker = cache_dir / "rexglue-sdk-0.15";
   if (std::filesystem::exists(marker, ec)) {
     return;
   }
@@ -244,7 +244,7 @@ void ClearOldShaderCache(const std::filesystem::path& cache_dir) {
     REXLOG_INFO("nfsc: cleared the shader cache of an older version in {}", cache_dir.string());
   }
   std::filesystem::create_directories(cache_dir, ec);
-  std::ofstream(marker) << "The shader cache in this folder is for ReXGlue SDK 0.11.\n";
+  std::ofstream(marker) << "The shader cache in this folder is for ReXGlue SDK 0.15.\n";
 }
 
 std::string Hex(const uint8_t* data, size_t size) {

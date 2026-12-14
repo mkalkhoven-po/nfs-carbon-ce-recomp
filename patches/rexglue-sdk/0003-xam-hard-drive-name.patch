@@ -1,0 +1,13 @@
+diff --git a/src/xam/xam_content_device.cpp b/src/xam/xam_content_device.cpp
+index 00197294..0b210da3 100644
+--- a/src/xam/xam_content_device.cpp
++++ b/src/xam/xam_content_device.cpp
+@@ -36,7 +36,7 @@ static const rex::xam::PlaceholderDevice kDummyHDDDeviceInfo = {
+     rex::xam::DeviceType::kHDD,
+     20ull * kOneGB,
+     3ull * kOneGB,
+-    u"Dummy HDD",
++    u"Hard Drive",
+ };
+ static const rex::xam::PlaceholderDevice kDummyODDDeviceInfo = {
+     rex::xam::DummyDeviceID::kODD,

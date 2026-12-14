@@ -22,8 +22,9 @@
 namespace nfsc {
 
 void UseVulkan() {
-  if (SettingText("gpu.driver") != "vulkan") {
-    REXLOG_WARN("nfsc: gpu.driver {} is not supported, using vulkan", SettingText("gpu.driver"));
+  // "any" is the SDK default: no choice made.
+  if (const std::string driver = SettingText("gpu.driver"); driver != "vulkan" && driver != "any") {
+    REXLOG_WARN("nfsc: gpu.driver {} is not supported, using vulkan", driver);
   }
   if (auto result = REX_SETTINGS().SetText(rex::SettingLayer::kLock, "gpu.driver", "vulkan");
       !result) {
