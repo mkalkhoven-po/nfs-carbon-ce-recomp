@@ -23,6 +23,12 @@ recompilation. Requires your own disc image or extracted disc of the **Collector
 
 ## Changed
 
+- **Keyboard.** `W` and `S` now also give throttle and brake, `Esc` is Start (pause, skip a
+  video) and `Enter` confirms. `E`, `Q`, `Space` and `Backspace` work as before. If you changed
+  keys yourself, yours stay; *Reset keys* in PC SETTINGS gives the new layout.
+- The save screen calls the storage device "Hard Drive" instead of "Dummy HDD".
+- A disc image of another edition of Carbon (all have title ID 454107EC) now gets a message
+  that names its media ID and explains that only the Collector's Edition works.
 - **Vulkan only.** The game always renders with Vulkan, the graphics API we test. The Direct3D
   12 choice in PC SETTINGS is gone; if you had picked it, the game switches back to Vulkan.
 - Through RecompLauncher, savegames and the shader cache live in the game's own `recompdata`
