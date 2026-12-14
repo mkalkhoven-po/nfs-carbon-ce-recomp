@@ -328,6 +328,61 @@ optioneel **Remix**-profiel voor moderne hardware. Renderer: **Vulkan**.
   Apply and restart (profiel, oude `profile`-regel opgeruimd), intro en laadschermen op 21:9/32:9.
   Niet getest: controller, Career verder dan het menu, D3D12, een pakket op een andere pc.
 
+## Release v0.77: SDK v0.15.0 (in voorbereiding, 14-12)
+
+- Overgestapt van ReXGlue SDK v0.11.0 naar v0.15.0 (v0.12–v0.15, ~1000 commits: modules,
+  lagen in het bestandssysteem, varianten, veel GPU- en kernelfixes, FSI-shaders per draw
+  gespecialiseerd). Voor ons project alleen `GetRecompiledModule()` in `main.cpp`,
+  `kRequiresRestart` en de versie-eis; oude instellingsnamen werken nog (de SDK houdt zijn
+  aliassen). Bouwen vraagt geen Vulkan SDK meer; wel Clang 22+.
+- SDK-patches van 3 naar 2: ISO als spelmap en `present_aspect` zitten upstream; upload
+  hoisting blijft (#536 is upstream gesloten zonder merge), en er is een nieuwe XMA-patch (zie
+  hieronder).
+- Fps-limiet via `gpu.vblank_rate` (onze #555, upstream sinds v0.12): wisselen in PC SETTINGS
+  werkt meteen, zonder herstart.
+- Meldingen van spelers via RecompLauncher (zonder logs; die zijn alleen met een
+  ontwikkelaarsaccount te zien):
+  - *Bevriest bij wisselen naar een ander scherm, speelt niet met een ander venster open*
+    (v0.76, RTX 2080 Ti): kwam door onze pauze bij focusverlies. Nu standaard: doorspelen, met
+    de controller ook als een ander venster actief is (`hid.background_input`); pauzeren is een
+    keuze in PC SETTINGS (*When another window is active*).
+  - *Sluit af* (v0.751, laptop met GTX 1650): de SDK kiest een Vulkan-GPU alleen op functies,
+    dus op een laptop kon de Intel-chip winnen. De app kiest nu de losse videokaart
+    (`gpu.vulkan.device`, alleen als de speler niets koos) en logt alle GPU's. Of dit die crash
+    was, weten we niet zonder log.
+  - *Niet boven 40–50 fps* (v0.76, RTX 5070) en *haperingen/traag* (v0.751, twee AMD-kaarten):
+    niet te verklaren zonder log. Wel: v0.15 brengt veel snelheidswinst in de GPU-emulatie, en
+    elke log begint nu met één regel met versie, profiel, renderpad, schaal, fps-limiet,
+    monitor en of RecompLauncher de game startte.
+- RecompLauncher: `recomplauncher.json` in de release (ISO of map kiezen, controle op title-ID
+  454107EC, `--game_data_root={input:game}`, saves in `{data}/user`). Onder de launcher schrijft
+  de game alleen nog in zijn eigen map en `recompdata` (hun regel); savegames van buiten de
+  launcher kopieert de speler zelf (staat in de README). De zip heet nu `...-Windows-x64.zip`.
+- Tijdelijke debuglogging in PC SETTINGS (`nfsc-debug`, sinds v0.76 bij elke knopwijziging)
+  verwijderd.
+- Testronde 14-12 (RTX 5080, 240 Hz-scherm, release -O3):
+  - Opstarten zonder input: EA, EA HD en intro-video schoon (geen groen-paarse blokken).
+  - **Gevonden en opgelost: elke race bleef hangen na het laadscherm** (Original en Remix, met
+    en zonder hoisting). Oorzaak: upstream #738 in de XMA-decoder (zie DEVELOPMENT, patch
+    0002). Gevonden met een linker-map en een sampler op de draaiende threads: een audiothread
+    bleef in `sub_826B52A0` (`XMAIsInputBuffer0Valid`) hangen. Met de patch start de canyon-race
+    in beide profielen en loopt hij tot het eindscherm.
+  - **Gevonden en opgelost: F1 (PC SETTINGS) liet de game vastlopen** (deadlock tussen UI-thread
+    en invoersysteem, nieuw in v0.15).
+  - PC SETTINGS: openen met F1 en navigeren werkt; fps-limiet live van 120 naar 60 binnen een
+    seconde; Apply schrijft alleen `nfsc.frame_rate_limit` in `nfsc.toml` (geen
+    `gpu.vblank_rate`/`present_aspect`), en na een herstart staat hij er nog.
+  - Ander venster actief tijdens een race: standaard loopt de race door; met
+    `pause_in_background` verschijnt het PAUSE-scherm en gaat de race daarna verder. De log
+    meldt nu "window in the background" / "in front again".
+  - GPU-keuze: de log toont "0: RTX 5080 (dedicated), 1: AMD Radeon (integrated)" en kiest 0.
+  - Hoofdmenu, Remix, zonder limiet: v0.77 316 fps, v0.76 218 fps (v0.76 kan niet boven 240).
+    Op v0.15 met/zonder hoisting eerder vandaag: 317 tegen 245.
+  - Niet getest: een echte controller in PC SETTINGS en op de achtergrond, Career/free roam,
+    split screen, D3D12, AMD/Intel, en luisteren naar het geluid (de XMA-patch raakt het
+    geluid: een luistertest is nodig).
+- Nog te doen: luistertest, pakket en rooktest, PR.
+
 ## Onderzocht
 
 - **"Vlekjes" op het eindscherm** (29-10, opgelost 30-10): geen renderfout maar een fout in onze
@@ -353,7 +408,7 @@ optioneel **Remix**-profiel voor moderne hardware. Renderer: **Vulkan**.
       Bekend: `pad.cpp` blokkeert alleen speler 1 tijdens PC SETTINGS en op de achtergrond, en
       PC SETTINGS luistert alleen naar speler 1.
 
-- [ ] **Hot pages op SDK v0.11** (17-11). De overgezette versie van v0.10-patch 0007 maakte
+- [ ] **Hot pages op SDK v0.11/v0.15** (17-11). De overgezette versie van v0.10-patch 0007 maakte
       het menu traag (~30 fps, frames van 550 ms); weggelaten. Uitzoeken waarom (mogelijk de
       globale watches per pagina) en of het naast hoisting nog iets oplevert.
 - [ ] **Betrouwbare racemeting.** Een route die niet op tijd maar op beeld of log wacht, of

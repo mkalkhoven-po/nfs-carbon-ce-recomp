@@ -3,6 +3,7 @@
 // The app: our settings and graphics profile, the game data, PC SETTINGS (F1), fullscreen
 // (F11), pausing a race in the background, and the edition check.
 
+#include <cstdlib>
 #include <format>
 #include <memory>
 #include <string>
@@ -27,6 +28,7 @@
 #include "crash_report.h"
 #include "display.h"
 #include "game_path.h"
+#include "gpu_choice.h"
 #include "main_menu.h"
 #include "pad.h"
 #include "profiles.h"
@@ -106,11 +108,28 @@ void ToggleFullscreen() {
                                fullscreen ? "false" : "true");
 }
 
+// One line with what a bug report needs: version, settings that shape performance, the
+// monitor, and whether RecompLauncher started the game.
+void LogRunSummary() {
+  const nfsc::DisplayMode& display = nfsc::CurrentDisplay();
+  const auto text = [](std::string_view name) { return nfsc::SettingText(name); };
+  REXLOG_INFO(
+      "nfsc: v{}, profile {}, {} ({}), resolution scale {}, frame rate limit {} (vblank {} Hz), "
+      "aspect {} (render width {}), monitor {}x{} at {:.2f} Hz, fullscreen {}, portable {}, "
+      "pause in background {}, RecompLauncher {}",
+      NFSC_VERSION, nfsc::ActiveProfile(), text("gpu.driver"),
+      text("gpu.vulkan.render_target_path"), text("gpu.resolution_scale_x"),
+      text("nfsc.frame_rate_limit"), text("gpu.vblank_rate"), text("nfsc.aspect_ratio"),
+      text("nfsc.render_width"), display.width, display.height, display.refresh_rate,
+      text("ui.fullscreen"), text("nfsc.portable"), text("nfsc.pause_in_background"),
+      std::getenv("RECOMPLAUNCHER") ? "yes" : "no");
+}
+
 }  // namespace
 
 class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
  public:
-  NfscApp() : TitleApp("nfsc", kPPCImageConfig) {}
+  NfscApp() : TitleApp("nfsc", GetRecompiledModule()) {}
 
  protected:
   rex::Result<void> OnConfigure(rex::SettingsRegistry& registry) override {
@@ -141,7 +160,8 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
 
     nfsc::ApplyProfile(nfsc::Settings().profile.Get());
     nfsc::ApplyWidescreen();
-    ApplyFrameRateLimit(registry);
+    nfsc::ApplyFrameRateLimit();
+    nfsc::PreferDiscreteGpu();
     nfsc::ConfigureDataPaths(exe_dir);
     if (!nfsc::ResolveGamePath(exe_dir)) {
       rex::app::RequestShutdown(0);  // No disc image or folder chosen.
@@ -193,6 +213,7 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
         !message.empty()) {
       return rex::Err(rex::ErrorCategory::kConfig, message);
     }
+    LogRunSummary();
     nfsc::TestCrash();
     nfsc::StartIntroSkip();
     return rex::Ok();
@@ -202,7 +223,12 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
     if (event.GetType() != rex::ui::UIEvent::Type::kFocus) {
       return;
     }
-    background_ = !GetUI().IsFocused() && nfsc::Settings().pause_in_background.Get();
+    const bool focused = GetUI().IsFocused();
+    if (focused != focused_) {
+      focused_ = focused;
+      REXLOG_INFO("nfsc: window {}", focused ? "in front again" : "in the background");
+    }
+    background_ = !focused && nfsc::Settings().pause_in_background.Get();
     nfsc::SetPadBlockedInBackground(background_);
     UpdateGuestPause();
   }
@@ -210,17 +236,6 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
   void OnInputEvent(rex::InputEvent&) override {}
 
  private:
-  void ApplyFrameRateLimit(rex::SettingsRegistry& registry) {
-    // The refresh rate the title sees drives the vblanks the game waits for.
-    const double rate = nfsc::FrameRateLimit(nfsc::Settings().frame_rate_limit.Get());
-    if (rate >= 24.0 && rate <= 240.0) {
-      (void)registry.SetText(rex::SettingLayer::kTitle, "ui.video_mode_refresh_rate",
-                             std::format("{}", rate));
-    } else if (rate > 0.0) {
-      REXLOG_WARN("nfsc: frame rate limit {} is outside 24 to 240", rate);
-    }
-  }
-
   // The same command line, without the settings changed in PC SETTINGS, so that nfsc.toml
   // decides those.
   std::vector<std::string> ArgsForRestart() {
@@ -262,6 +277,7 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
   rex::ScopeGuard listener_;
   bool settings_open_ = false;
   bool background_ = false;
+  bool focused_ = true;
   bool guest_paused_ = false;
 };
 

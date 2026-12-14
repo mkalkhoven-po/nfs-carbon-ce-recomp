@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstdlib>
+#include <format>
 
 #include <rex/logging/log_category.h>
 #include <rex/settings_registry.h>
@@ -38,11 +39,11 @@ constexpr std::array kProfileValues = {
     ProfileValue{"gpu.resolution_scale_y", "1", "auto"},
     ProfileValue{"gpu.xenos.native_2x_msaa", "true", "true"},
     ProfileValue{"gpu.xenos.swap_post_effect", "none", "none"},
-    // The game presents on every vblank and times its simulation by the clock, so the
-    // vblank rate (the refresh rate the title sees) is the frame cap: 30 fps like the
-    // Xbox 360 (which never reached 60), or the monitor's rate, because a limit the monitor
-    // can't divide shows some frames longer than others (120 fps on 144 Hz repeats every
-    // fifth). Race timers run in real time at 30, 60, 120 and 240.
+    // The game presents on every vblank and times its simulation by the clock, so the guest
+    // vblank rate (gpu.vblank_rate, set from this by ApplyFrameRateLimit) is the frame cap:
+    // 30 fps like the Xbox 360 (which never reached 60), or the monitor's rate, because a
+    // limit the monitor can't divide shows some frames longer than others (120 fps on 144 Hz
+    // repeats every fifth). Race timers run in real time at 30, 60, 120 and 240.
     ProfileValue{"nfsc.frame_rate_limit", "30", "monitor"},
     // The SDK forgets every CPU-uploaded page at the end of each frame by default (a
     // workaround for other games), so all vertex data used in a frame is uploaded again in
@@ -54,6 +55,10 @@ constexpr std::array kProfileValues = {
     // Not graphics, but a sensible default for both: keyboard controls next to a
     // controller (the input system merges both devices for player 1).
     ProfileValue{"hid.mnk_mode", "true", "true"},
+    // The controller keeps working while another window has the focus, such as a browser
+    // on a second monitor (players reported the game "freezing" there). Pausing in the
+    // background is a choice of its own: nfsc.pause_in_background.
+    ProfileValue{"hid.background_input", "true", "true"},
     // The console's start with its logos and videos, or straight to the menu.
     ProfileValue{"nfsc.skip_intro", "false", "true"},
 };
@@ -77,6 +82,24 @@ double FrameRateLimit(std::string_view limit) {
     return MonitorFrameRate();
   }
   return std::strtod(std::string(limit).c_str(), nullptr);
+}
+
+void ApplyFrameRateLimit() {
+  const std::string limit = Settings().frame_rate_limit.Get();
+  const double rate = FrameRateLimit(limit);
+  if (rate < 24.0 || rate > 1000.0) {
+    REXLOG_WARN("nfsc: frame rate limit '{}' is not monitor or 24 to 1000", limit);
+    return;
+  }
+  auto result =
+      REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.vblank_rate", std::format("{}", rate));
+  if (!result) {
+    // A gpu.vblank_rate in nfsc.toml or on the command line holds a higher layer.
+    REXLOG_INFO("nfsc: frame rate limit {} not applied, gpu.vblank_rate is set to {}", rate,
+                SettingText("gpu.vblank_rate"));
+    return;
+  }
+  REXLOG_INFO("nfsc: frame rate limit {} ({:g} fps)", limit, rate);
 }
 
 std::string ActiveProfile() {

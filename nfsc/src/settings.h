@@ -24,33 +24,34 @@ class NfscSettings final : public rex::SettingOwner {
               "Graphics profile: original (faithful to the Xbox 360) or remix (higher "
               "resolution, follows the monitor). Settings you change yourself always override "
               "the profile.",
-              rex::Allowed("original", "remix"), rex::kRestart);
+              rex::Allowed("original", "remix"), rex::kRequiresRestart);
   REX_SETTING(std::string, frame_rate_limit, "30",
-              "Frame rate limit: a number, or monitor to follow the monitor's refresh rate",
-              rex::kRestart);
+              "Frame rate limit: a number, or monitor to follow the monitor's refresh rate");
   REX_SETTING(bool, skip_intro, false,
               "Skip the logos and intro videos at startup, up to the main menu");
-  REX_SETTING(bool, pause_in_background, true,
-              "Pause a race and ignore the controller while the window isn't in focus");
+  REX_SETTING(bool, pause_in_background, false,
+              "Pause a race and ignore the controller while the window isn't in focus. Off: "
+              "the game keeps running, and the controller keeps working, while another window "
+              "(on another monitor, say) has the focus");
   REX_SETTING(std::string, aspect_ratio, "auto",
-              "Aspect ratio: auto (the monitor's), 16:9, 21:9, 32:9 or W:H", rex::kRestart);
+              "Aspect ratio: auto (the monitor's), 16:9, 21:9, 32:9 or W:H", rex::kRequiresRestart);
   REX_SETTING(i32, render_width, 0,
               "Render width; 0 follows aspect_ratio. Wider than 1280 gives more view to the "
               "sides",
-              rex::Range{0, 3840}, rex::kRestart);
+              rex::Range{0, 3840}, rex::kRequiresRestart);
   REX_SETTING(i32, render_height, 0,
               "Render height; 0 is the game's own 720. Experimental", rex::Range{0, 2160},
-              rex::kRestart);
+              rex::kRequiresRestart);
   REX_SETTING(bool, portable, false,
               "Keep savegames, the shader cache and the remembered game path in a \"userdata\" "
               "folder next to nfsc.exe",
-              rex::kRestart);
+              rex::kRequiresRestart);
   REX_SETTING(bool, skip_edition_check, false,
               "Start even if default.xex is not the Collector's Edition executable this build "
               "was recompiled from (it will most likely crash)",
-              rex::kRestart);
+              rex::kRequiresRestart);
   REX_SETTING(i32, test_crash, 0, "Crash on purpose to test crash reports: 1 access violation, 2 abort",
-              rex::Range{0, 2}, rex::kRestart, rex::kNoSave);
+              rex::Range{0, 2}, rex::kRequiresRestart, rex::kNoSave);
   REX_SETTING(bool, log_fps, false,
               "Log the game's frame rate (frames presented) once per second, with the slowest "
               "frame of that second");

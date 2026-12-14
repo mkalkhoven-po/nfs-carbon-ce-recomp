@@ -13,8 +13,9 @@ class IFileSystem;
 namespace nfsc {
 
 // Decides where savegames and the shader cache go, as title-layer values of app.user_root
-// and app.cache_root: portable mode, otherwise Documents\nfsc and %LOCALAPPDATA%\nfsc\cache.
-// Values the player set (nfsc.toml, command line) win. Call before ResolveGamePath.
+// and app.cache_root: RecompLauncher's data folder when the launcher started the game, else
+// portable mode, else Documents\nfsc and %LOCALAPPDATA%\nfsc\cache. Values the player set
+// (nfsc.toml, command line) win. Call before ResolveGamePath.
 void ConfigureDataPaths(const std::filesystem::path& exe_dir);
 
 // Sets title.game_root when the player didn't: the path remembered from an earlier start, a

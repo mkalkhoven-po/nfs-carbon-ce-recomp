@@ -33,15 +33,17 @@ you own.
 - Controller and keyboard at the same time.
 - "PC SETTINGS" and "EXIT TO DESKTOP" in the main menu. The online options are gone, because
   they only say that Xbox Live can't be reached.
-- A race pauses when you open PC SETTINGS or switch to another window, and goes on when you
-  come back.
+- A race pauses when you open PC SETTINGS. When another window is active (a browser on a
+  second monitor, say) the game keeps running and the controller keeps working; PC SETTINGS
+  can make it pause instead.
 - With Remix the game skips the logos and intro videos and goes straight to the main menu.
 
 ## Requirements
 
 - Windows 10/11, 64-bit.
 - A GPU with Vulkan 1.3 (or Direct3D 12). Tested on an NVIDIA RTX 5080; Original needs
-  little, Remix at 120 fps wants a recent mid-range card or better.
+  little, Remix at 120 fps wants a recent mid-range card or better. On a PC with two GPUs
+  (most gaming laptops) the game renders on the dedicated one.
 - The [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 - Your Collector's Edition disc image (about 7.3 GB).
 - A folder you can write to: not `Program Files`, because settings and logs go next to
@@ -62,6 +64,12 @@ you own.
 
 "Cannot connect to Xbox Live!" at startup is expected. Savegames are stored in
 `Documents\nfsc`, the shader cache in `%LOCALAPPDATA%\nfsc\cache`.
+
+**RecompLauncher:** the launcher asks for your disc image (or folder) once, checks it and
+starts the game with it. Savegames and shader cache then live in the game's own `recompdata`
+folder, which the launcher backs up and keeps through updates. Played Career before, outside
+the launcher or with v0.76 or older? Copy the folder `Documents\nfsc\B13EBABEBABEBABE` into
+`recompdata\user` in the game's folder.
 
 **Portable mode:** choose *Save location* > *Next to nfsc.exe* in PC SETTINGS (Advanced), or put
 `portable = true` in `nfsc.toml`. Savegames and shader cache then live in a `userdata` folder
@@ -104,13 +112,14 @@ versions without a scope (`profile`, `fullscreen`, ...) still work.
 |---|---|---|
 | `nfsc.profile` | `original`, `remix` | Graphics profile (restart) |
 | `nfsc.aspect_ratio` | `auto`, `16:9`, `21:9`, `32:9`, `W:H` | Render aspect ratio (restart) |
-| `nfsc.frame_rate_limit` | `monitor`, `30`, `60`, `120`, `240` | Frame rate limit (restart) |
+| `nfsc.frame_rate_limit` | `monitor`, `30`, `60`, `120`, `240` | Frame rate limit (applies at once) |
 | `gpu.resolution_scale_x` / `_y` | `1`, `2`, `3` | Internal resolution: 720p, 1440p, 4K (restart) |
 | `ui.fullscreen` | `true`, `false` | |
 | `ui.monitor` | `1`, `2`, ... | Monitor to open on; `0` is the main one |
 | `gpu.driver` | `vulkan`, `d3d12` | Graphics API (restart) |
+| `gpu.vulkan.device` | `0`, `1`, ... | GPU to render on (restart); by default the dedicated one |
 | `nfsc.skip_intro` | `true`, `false` | Skip logos and videos up to the main menu |
-| `nfsc.pause_in_background` | `true`, `false` | Pause a race and ignore the controller while in the background |
+| `nfsc.pause_in_background` | `true`, `false` | Pause a race and ignore the controller while another window is active (default `false`) |
 | `nfsc.portable` | `true`, `false` | Savegames and shader cache next to `nfsc.exe` (restart) |
 | `app.cache_root` | path | Shader cache folder (restart) |
 
@@ -153,10 +162,10 @@ frame rate and the menu option (`nfsc/src/`), and our changes to the ReXGlue SDK
 (`patches/rexglue-sdk/`). The recompiled game code is generated from your own `default.xex`
 during the build.
 
-Toolchain (Windows): LLVM/Clang 23, Visual Studio 2022 Build Tools (*Desktop development
-with C++*), CMake 4, Ninja, Git, Python 3.12 and the LunarG Vulkan SDK 1.4.313 or newer, with
-its *Vulkan Memory Allocator header* component. Put `C:\Program Files\LLVM\bin` first in
-`PATH`. The project uses ReXGlue SDK 0.11.0.
+Toolchain (Windows): LLVM/Clang 22 or newer, Visual Studio 2022 Build Tools (*Desktop
+development with C++*), CMake 4, Ninja, Git and Python 3.12. The Vulkan headers and the Vulkan
+Memory Allocator come with the SDK; no Vulkan SDK is needed. Put `C:\Program Files\LLVM\bin`
+first in `PATH`. The project uses ReXGlue SDK 0.15.0.
 
 ```bash
 # 1. Extract the disc
