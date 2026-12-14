@@ -161,6 +161,7 @@ class NfscApp : public rex::app::TitleApp, public rex::ui::IUIEventListener {
     nfsc::ApplyProfile(nfsc::Settings().profile.Get());
     nfsc::ApplyWidescreen();
     nfsc::ApplyFrameRateLimit();
+    nfsc::UseVulkan();
     nfsc::PreferDiscreteGpu();
     nfsc::ConfigureDataPaths(exe_dir);
     if (!nfsc::ResolveGamePath(exe_dir)) {

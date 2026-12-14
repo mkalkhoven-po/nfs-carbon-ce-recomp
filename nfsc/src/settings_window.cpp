@@ -85,14 +85,6 @@ std::string FormatAnisotropic(std::string_view value) {
   return std::string(value);
 }
 
-std::string FormatDriver(std::string_view value) {
-  if (value == "vulkan")
-    return "Vulkan";
-  if (value == "d3d12")
-    return "Direct3D 12";
-  return std::string(value);
-}
-
 struct Choice {
   std::string value;  // "" = not chosen: the profile's value or the default
   std::string label;  // empty: from Setting::format
@@ -189,8 +181,6 @@ std::vector<Setting> BuildSettings() {
        FormatScale, {{"1", ""}, {"2", ""}, {"3", ""}}},
       {"Texture filtering", {"gpu.anisotropic_override"}, false, true, true, FormatAnisotropic,
        {{"-1", ""}, {"3", ""}, {"4", ""}, {"5", ""}}},
-      {"Graphics API", {"gpu.driver"}, true, true, true, FormatDriver,
-       {{"vulkan", ""}, {"d3d12", ""}}},
       {"Save location", {"nfsc.portable"}, true, true, false, nullptr,
        {{"", "Documents"}, {"true", "Next to nfsc.exe (portable)"}}},
   };

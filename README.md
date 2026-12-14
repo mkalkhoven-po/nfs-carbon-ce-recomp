@@ -3,9 +3,9 @@
 A native PC port of **Need for Speed: Carbon Collector's Edition for the Xbox 360**, made by
 static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). The
 game's PowerPC code is translated to C++ ahead of time and compiled for x86-64; graphics run
-on Vulkan (or Direct3D 12).
+on Vulkan.
 
-**Version 0.76 – public test build.** The game is playable from start to finish as far as we
+**Version 0.77 – public test build.** The game is playable from start to finish as far as we
 know, but only a part of the Career has been tested. Please report what you find (see
 [Reporting problems](#reporting-problems)).
 
@@ -41,7 +41,7 @@ you own.
 ## Requirements
 
 - Windows 10/11, 64-bit.
-- A GPU with Vulkan 1.3 (or Direct3D 12). Tested on an NVIDIA RTX 5080; Original needs
+- A GPU with Vulkan 1.3. Tested on an NVIDIA RTX 5080; Original needs
   little, Remix at 120 fps wants a recent mid-range card or better. On a PC with two GPUs
   (most gaming laptops) the game renders on the dedicated one.
 - The [Microsoft Visual C++ Redistributable 2015–2022 (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe).
@@ -98,8 +98,9 @@ An Xbox controller and the keyboard work at the same time.
 ## Settings
 
 The main ones are in **PC SETTINGS** (main menu or `F1`): graphics profile, frame rate limit,
-aspect ratio, fullscreen or window, the intro videos, keyboard controls, and under Advanced the
-resolution, texture filtering, graphics API and save location. Use a controller (A select, B back), the keyboard (WASD or arrows,
+aspect ratio, fullscreen or window, the intro videos, what happens when another window is
+active, keyboard controls, and under Advanced the resolution, texture filtering and save
+location. Use a controller (A select, B back), the keyboard (WASD or arrows,
 `Space`, `Backspace`) or the mouse. "Profile: ..." means the graphics profile's value.
 **Apply** saves to `nfsc.toml` next to `nfsc.exe`; settings marked with `*` restart the game.
 
@@ -116,7 +117,6 @@ versions without a scope (`profile`, `fullscreen`, ...) still work.
 | `gpu.resolution_scale_x` / `_y` | `1`, `2`, `3` | Internal resolution: 720p, 1440p, 4K (restart) |
 | `ui.fullscreen` | `true`, `false` | |
 | `ui.monitor` | `1`, `2`, ... | Monitor to open on; `0` is the main one |
-| `gpu.driver` | `vulkan`, `d3d12` | Graphics API (restart) |
 | `gpu.vulkan.device` | `0`, `1`, ... | GPU to render on (restart); by default the dedicated one |
 | `nfsc.skip_intro` | `true`, `false` | Skip logos and videos up to the main menu |
 | `nfsc.pause_in_background` | `true`, `false` | Pause a race and ignore the controller while another window is active (default `false`) |
