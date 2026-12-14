@@ -51,6 +51,13 @@ constexpr std::array kProfileValues = {
     // Not graphics, but a sensible default for both: keyboard controls next to a
     // controller (the input system merges both devices for player 1).
     ProfileValue{"hid.mnk_mode", "true", "true"},
+    // The keyboard as PC players expect it, on top of the SDK's mapping: W and S also give
+    // throttle and brake (the left stick's up and down do nothing in a race), Esc is Start
+    // (pause, skip a video) and Enter confirms like A. Backspace stays B (back).
+    ProfileValue{"hid.keybind_right_trigger", "W,E,O", "W,E,O"},
+    ProfileValue{"hid.keybind_left_trigger", "S,Q,I", "S,Q,I"},
+    ProfileValue{"hid.keybind_start", "Escape,X", "Escape,X"},
+    ProfileValue{"hid.keybind_a", "Semicolon,Space,Return", "Semicolon,Space,Return"},
     // The controller keeps working while another window has the focus, such as a browser
     // on a second monitor (players reported the game "freezing" there). Pausing in the
     // background is a choice of its own: nfsc.pause_in_background.

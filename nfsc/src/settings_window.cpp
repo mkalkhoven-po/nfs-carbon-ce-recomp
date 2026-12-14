@@ -139,6 +139,10 @@ std::vector<KeyBind> BuildKeyBinds() {
 }
 
 std::string DefaultText(const char* name) {
+  // Our own default first (the keyboard mapping), then the SDK's.
+  if (std::string ours = nfsc::ProfileDefault(nfsc::ActiveProfile(), name); !ours.empty()) {
+    return ours;
+  }
   const rex::SettingBase* setting = nfsc::FindSetting(name);
   return setting ? setting->GetDefaultText() : std::string();
 }

@@ -83,11 +83,11 @@ An Xbox controller and the keyboard work at the same time.
 
 | Keyboard | |
 |---|---|
-| `W` `A` `S` `D` | Steer / navigate |
+| `W` `A` `S` `D` | Steer / navigate; `W` and `S` are also throttle and brake |
 | `E` / `Q` | Throttle / brake |
-| `Space` / `Backspace` | A / B (accept / back) |
+| `Space` or `Enter` / `Backspace` | A / B (accept / back) |
 | `L` / `P` | X / Y |
-| `Return` / `Tab` | Start / Back |
+| `Esc` / `Tab` | Start (pause, skip a video) / Back |
 | `F11` | Fullscreen ↔ window |
 | `F1` | PC settings (also in the main menu) |
 | `F4` | All settings, for advanced use |
