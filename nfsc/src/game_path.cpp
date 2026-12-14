@@ -184,6 +184,7 @@ std::filesystem::path DocumentsFolder() {
 struct XexIdentity {
   bool read = false;
   uint32_t title_id = 0;
+  uint32_t media_id = 0;
   uint32_t version = 0;
   std::array<uint8_t, 20> first_page_digest = {};
 };
@@ -195,7 +196,7 @@ uint32_t LoadBE32(const std::vector<uint8_t>& d, size_t offset) {
          d[offset + 3];
 }
 
-// The title ID and version from the execution info header (0x00040006), and the digest of
+// The media ID, title ID and version from the execution info header (0x00040006), and the digest of
 // the first page descriptor in the security info (see tools/xexinfo.py).
 XexIdentity ReadXexIdentity(rex::filesystem::IFileSystem& file_system) {
   XexIdentity id;
@@ -214,6 +215,7 @@ XexIdentity ReadXexIdentity(rex::filesystem::IFileSystem& file_system) {
   for (uint32_t i = 0; i < count && i < 64; i++) {
     if (LoadBE32(header, 0x18 + i * 8) == 0x00040006) {
       const uint32_t info = LoadBE32(header, 0x18 + i * 8 + 4);
+      id.media_id = LoadBE32(header, info);
       id.version = LoadBE32(header, info + 4);
       id.title_id = LoadBE32(header, info + 12);
     }
@@ -343,8 +345,8 @@ std::string CheckEdition(rex::filesystem::IFileSystem& file_system) {
     REXLOG_WARN("nfsc: could not read the header of default.xex");
     return {};
   }
-  REXLOG_INFO("nfsc: default.xex title {:08X}, version {:08X}, first page digest {}",
-              xex.title_id, xex.version, Hex(xex.first_page_digest.data(), 20));
+  REXLOG_INFO("nfsc: default.xex title {:08X}, media {:08X}, version {:08X}, first page digest {}",
+              xex.title_id, xex.media_id, xex.version, Hex(xex.first_page_digest.data(), 20));
   if (xex.title_id == kTitleId && xex.version == kVersion &&
       xex.first_page_digest == kFirstPageDigest) {
     return {};
@@ -356,12 +358,14 @@ std::string CheckEdition(rex::filesystem::IFileSystem& file_system) {
   const uint32_t version = xex.version;
   std::string message = std::format(
       "This build only runs Need for Speed: Carbon Collector's Edition for the Xbox 360 "
-      "(title ID 454107EC, version 0.0.0.7).\n\n"
-      "The game data you chose has title ID {:08X}, version {}.{}.{}.{}{}.\n\n"
+      "(title ID 454107EC, media ID 1F8BEB88, version 0.0.0.7).\n\n"
+      "The game data you chose has title ID {:08X}, media ID {:08X}, version {}.{}.{}.{}{}.\n\n"
+      "Every Xbox 360 edition of Carbon has title ID 454107EC, but the regular release has "
+      "another executable than the Collector's Edition.\n\n"
       "Delete game_path.txt in your user data folder to choose a different disc image or "
       "folder at the next start.",
-      xex.title_id, (version >> 28) & 0xF, (version >> 24) & 0xF, (version >> 8) & 0xFFFF,
-      version & 0xFF,
+      xex.title_id, xex.media_id, (version >> 28) & 0xF, (version >> 24) & 0xF,
+      (version >> 8) & 0xFFFF, version & 0xFF,
       xex.title_id == kTitleId && xex.version == kVersion ? " but a different executable" : "");
   REXLOG_ERROR("nfsc: {}", message);
   return message;
