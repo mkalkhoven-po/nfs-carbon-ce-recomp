@@ -145,6 +145,9 @@ second.
 
 ## Building from source
 
+> **Just want to play?** You don't need any of this. Download the release zip and follow
+> [Installing and starting](#installing-and-starting).
+
 The repository contains only our own code: the project (`nfsc/`), the hooks for widescreen,
 frame rate and the menu option (`nfsc/src/`), and our changes to the ReXGlue SDK
 (`patches/rexglue-sdk/`). The recompiled game code is generated from your own `default.xex`
