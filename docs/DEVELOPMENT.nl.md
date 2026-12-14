@@ -67,7 +67,7 @@ Overgezet naar SDK v0.15.0 op 14-12; van de drie patches voor v0.11 is er één 
   aan het begin van elke race tot zijn streamdecoder leeg is en die vlag gewist is; zonder deze
   patch blijft de game na het laadscherm hangen (geen frames meer, een audiothread blijft
   `XMAIsInputBuffer0Valid` pollen). De patch zet alleen die ene regel terug naar het gedrag van
-  vóór #738; de rest van #738 blijft. Upstream nog niet gemeld.
+  vóór #738; de rest van #738 blijft. Upstream gemeld als #771.
 
 Vervallen bij de overstap naar v0.15:
 
