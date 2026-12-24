@@ -1,0 +1,23 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Need for Speed: Carbon",
+  "wikidata": "Q219795",
+  "system": "Xbox 360",
+  "type": "recomp",
+  "project": "Need for Speed: Carbon Collector's Edition Recompiled",
+  "status": "playable",
+  "original": {
+    "region": "USA",
+    "revision": "Collector's Edition, title 454107EC, media ID 1F8BEB88, default.xex 0.0.0.7"
+  },
+  "targets": ["Windows"],
+  "toolchain": "Rexglue",
+  "approach": "Static recompilation with the ReXGlue SDK, Vulkan renderer",
+  "launchers": [{ "path": "recomplauncher.json" }],
+  "maintainers": [{ "name": "mkalkhoven-po", "link": "https://github.com/mkalkhoven-po" }],
+  "help": ["Play reports: what works and what breaks, with the log file"],
+  "links": [
+    { "label": "Releases", "url": "https://github.com/mkalkhoven-po/nfs-carbon-ce-recomp/releases" }
+  ],
+  "notes": "Public test build. Only the Collector's Edition works; the regular release has a different executable."
+}
